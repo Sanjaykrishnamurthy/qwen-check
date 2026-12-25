@@ -74,6 +74,8 @@ Each run reports held-out accuracy before and after and logs a run in `mlruns/`;
 
 Next, read [LAB.md](../LAB.md) and try its five-step examples. Compare GRPO group size 2 vs 4 at the same temperature, then temperature 0.7 vs 1.0 at the same group size. Change one setting at a time, repeat seeds and compare reward, reward_std, held-out accuracy, elapsed time and peak GPU memory. Larger groups cost more memory and compute; equal steps are not equal compute. Increase steps only after checking cost and available memory.
 
+After a training run, see [test a saved adapter](#8-test-a-saved-adapter) below for inference commands.
+
 ## 6. Open MLflow on your Mac
 
 In the GPU SSH session, from `/workspace/qwen-check`, start the UI and leave it running:
@@ -118,3 +120,40 @@ After verifying backups, use Vast's controls to stop or destroy the instance acc
 - Download or disk errors: check free space, network and balance. The first model and package downloads are large.
 - MLflow page unavailable: keep both the UI and tunnel running; check ports, host, username, SSH port and project directory. Run the UI from the directory containing `mlruns/`.
 - For options and objective details, see `python train_lab.py --help`, [LAB.md](../LAB.md) and the root [README](../README.md).
+
+## 8. Test a saved adapter
+
+After a lab training run, use the same CUDA environment and project directory. The run prints its adapter directory; you can also list saved adapter configs:
+
+```sh
+cd /workspace/qwen-check
+find outputs -name adapter_config.json -print
+```
+
+Set `ADAPTER` to the **parent directory** of the intended config, replacing the example run ID with your own. Adapters and `mlruns/` are ignored by Git and are not included in the GitHub clone; train a run or restore your backup first.
+
+```sh
+ADAPTER=outputs/lab/REPLACE_WITH_RUN_ID
+python eval_arithmetic.py --adapter "$ADAPTER"
+```
+
+On the original Vast instance, if the one-step GRPO smoke output still exists, this exact path can be used instead:
+
+```sh
+ADAPTER=outputs/smoke-grpo4/b4077dd720fc468ebc0461846d76815b
+python eval_arithmetic.py --adapter "$ADAPTER"
+```
+
+The default compares the base model and adapter on 20 fresh addition pairs (operands 0–999, seed 2026) using the same prompt and greedy decoding. It prints expected, base and adapter answers, then strict exact-integer accuracy. The fresh pairs exclude the lab train and held-out pairs and their reversals. Base-model pretraining overlap is unknown.
+
+Try a chosen pair, or change the count and seed and save the output:
+
+```sh
+python eval_arithmetic.py --adapter "$ADAPTER" --pair 569 430
+python eval_arithmetic.py --adapter "$ADAPTER" --count 50 --seed 2027 --max-operand 999 | tee addition-test.txt
+python eval_arithmetic.py --help
+```
+
+A chosen pair may overlap the lab split. For fresh-pair exclusion, `--max-operand` must match the training run's setting (default 999). The script loads the base model named in the adapter config and the saved tokenizer; it may download missing base weights. It does not log inference to MLflow. Back up any output you want to keep.
+
+In the original one-step GRPO smoke check, both base and adapter scored 17/20 on the default fresh pairs, with identical answers. This small test does not demonstrate a training improvement or general arithmetic ability; results can vary with environment and adapter.

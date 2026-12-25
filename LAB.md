@@ -118,6 +118,8 @@ different temperature or operand range. A zero REINFORCE reward gives no
 reward gradient in this zero-baseline example. Five steps and 20 held-out
 pairs are too small for conclusions; the model may already solve the task.
 
+For commands to compare a saved adapter with its base on fresh or chosen addition pairs, see [test a saved adapter](replication/README.md#8-test-a-saved-adapter).
+
 ## Reading
 
 - TRL trainers: https://huggingface.co/docs/trl/v0.15.2/en/index
