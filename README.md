@@ -32,3 +32,7 @@ python check_qwen.py "Explain gradient descent" --temperature 0.7 --top-p 0.9 --
 - `--greedy`: deterministic greedy decoding instead of sampling; do not combine it with temperature, top-p or top-k.
 
 Run `python check_qwen.py --help` for all options. Settings affect inference, not model training.
+
+## Fine-tuning lab
+
+See [LAB.md](LAB.md) for the SFT, DPO, REINFORCE and GRPO learning lab and MLflow tracking.

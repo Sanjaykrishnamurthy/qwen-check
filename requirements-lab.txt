@@ -1,0 +1,7 @@
+# PyTorch with CUDA is installed separately; these are the lab dependencies.
+transformers==4.46.3
+trl==0.15.2
+peft==0.14.0
+datasets==3.2.0
+accelerate==1.2.1
+mlflow==2.20.2
