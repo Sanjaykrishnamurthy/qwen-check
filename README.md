@@ -36,3 +36,5 @@ Run `python check_qwen.py --help` for all options. Settings affect inference, no
 ## Fine-tuning lab
 
 See [LAB.md](LAB.md) for the SFT, DPO, REINFORCE and GRPO learning lab and MLflow tracking.
+
+See the [replication guide](replication/README.md) for a fresh Vast setup and backup steps.
